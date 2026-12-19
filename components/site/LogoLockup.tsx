@@ -50,16 +50,31 @@ export function LogoLockup({ size = "md", onDark = false, priority = false, capt
         </div>
         {festive && (
           <svg
-            viewBox="0 0 36 32"
+            viewBox="0 0 36 28"
             aria-hidden="true"
-            className="absolute -top-2.5 -right-2 w-6 h-6 rotate-12 pointer-events-none drop-shadow-sm"
+            className="absolute -top-3 -right-1.5 w-6 h-5 rotate-12 pointer-events-none drop-shadow-sm"
           >
+            {/* Рубиново-бордовый колпак шапки Деда Мороза */}
             <path
-              d="M6 21 C8 9 19 3 29 9 C26 15 24 19 25 22 Z"
-              fill="#D64045"
+              d="M6 20 C7 9 12 4 18 4 C24 4 29 9 30 20 Z"
+              fill="#B91C2E"
             />
-            <rect x="4" y="19" width="23" height="5.5" rx="2.75" fill="#FFFFFF" />
-            <circle cx="30" cy="9" r="3.5" fill="#FFFFFF" />
+            {/* Мягкий блик на бархате */}
+            <path
+              d="M11 16 C12 9 15 6 18 6 C16 9 14.5 13 14 16 Z"
+              fill="#E55364"
+              opacity="0.45"
+            />
+            {/* Пышная меховая опушка с классическим вырезом по центру */}
+            <path
+              d="M4 20 Q4 16.5 8 16.5 Q13 16.5 18 14.2 Q23 16.5 28 16.5 Q32 16.5 32 20 Q32 24 27 24 H9 Q4 24 4 20 Z"
+              fill="#FFFFFF"
+            />
+            {/* Золотая звёздочка-снежинка на опушке */}
+            <path
+              d="M18 16.2 L18.8 18.2 L21 18.3 L19.3 19.6 L19.9 21.7 L18 20.5 L16.1 21.7 L16.7 19.6 L15 18.3 L17.2 18.2 Z"
+              fill="#F6B954"
+            />
           </svg>
         )}
       </div>

@@ -193,7 +193,7 @@ export function Header() {
           </div>
         )}
 
-        <div className="container-max flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16 md:h-20">
+        <div className="relative z-10 container-max flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16 md:h-20">
           {/* Логотип — тот же узел, что в подвале: круглая марка + подпись */}
           <Link
             href="/"

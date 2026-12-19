@@ -807,18 +807,28 @@
   .blob-drift { animation: none; }
 }
 
-/* Новогодняя гирлянда: мягкое мерцание огоньков */
+/* Новогодняя гирлянда: мягкое мерцание огоньков и плавное покачивание игрушек */
 @keyframes ny-twinkle {
   0%, 100% { opacity: 0.48; transform: scale(0.92); }
   50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes ny-sway {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
 }
 .ny-bulb {
   animation: ny-twinkle 3.2s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
+.ny-sway {
+  animation: ny-sway 5.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: top center;
+}
 @media (prefers-reduced-motion: reduce) {
   .ny-bulb { animation: none; opacity: 0.85; }
+  .ny-sway { animation: none; }
 }
 
 /* Рубильник «пауза анимаций» в шапке (см. lib/motion.ts): останавливает всё,
@@ -833,7 +843,8 @@ html[data-motion="paused"] .belt,
 html[data-motion="paused"] .belt-row,
 html[data-motion="paused"] .hero-breathe,
 html[data-motion="paused"] .blob-drift,
-html[data-motion="paused"] .ny-bulb {
+html[data-motion="paused"] .ny-bulb,
+html[data-motion="paused"] .ny-sway {
   animation-play-state: paused !important;
 }
 
