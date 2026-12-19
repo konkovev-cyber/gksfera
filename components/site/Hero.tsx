@@ -13,6 +13,7 @@ import {
   Compass,
   CalendarCheck,
   GraduationCap,
+  Snowflake,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -201,10 +202,15 @@ export function Hero() {
    * Теперь размер кадра постоянный, а разница ориентаций разрешается обрезкой.
    */
 
+  const newYearMode = Boolean(content.siteConfig.newYearMode);
+
   return (
     <section
       id="hero"
-      className="relative min-h-[100dvh] lg:min-h-screen flex flex-col justify-center pt-20 sm:pt-22 lg:pt-24 pb-4 sm:pb-6 lg:pb-8 overflow-hidden mesh-hero"
+      className={cn(
+        "relative min-h-[100dvh] lg:min-h-screen flex flex-col justify-center pb-4 sm:pb-6 lg:pb-8 overflow-hidden mesh-hero",
+        newYearMode ? "pt-28 sm:pt-32 lg:pt-32" : "pt-20 sm:pt-24 lg:pt-24",
+      )}
       onMouseMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         sx.set(e.clientX - r.left);
@@ -259,12 +265,19 @@ export function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.45 }}
               data-hero-badge
-              className="glass inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full ring-1 ring-brand-warm/25 text-foreground text-xs sm:text-sm font-semibold mb-3.5 sm:mb-4.5 shadow-sm"
+              className={cn(
+                "glass inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-foreground text-xs sm:text-sm font-semibold mb-3.5 sm:mb-5 shadow-sm",
+                newYearMode ? "ring-1 ring-brand-warm/40" : "ring-1 ring-brand-warm/25"
+              )}
             >
-              <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-              </span>
+              {newYearMode ? (
+                <Snowflake className="w-3.5 h-3.5 text-brand-warm shrink-0" aria-hidden="true" />
+              ) : (
+                <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                </span>
+              )}
               <span className="text-foreground/90">{content.heroContent.badge}</span>
             </motion.div>
 
@@ -319,7 +332,12 @@ export function Hero() {
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 xl:gap-4">
                 <button
                   onClick={() => scrollTo("#tasks")}
-                  className="btn-cta group h-11 sm:h-12 px-6 xl:px-7 font-bold text-sm sm:text-base shadow-lg shadow-brand-warm/25 rounded-2xl"
+                  className={cn(
+                    "btn-cta group h-11 sm:h-12 px-6 xl:px-7 font-bold text-sm sm:text-base rounded-2xl",
+                    newYearMode
+                      ? "shadow-lg shadow-brand-warm/30 ring-1 ring-amber-300/35"
+                      : "shadow-lg shadow-brand-warm/25"
+                  )}
                 >
                   {content.heroContent.primaryCta}
                   <ArrowRight className="btn-arrow w-4 h-4 sm:w-5 sm:h-5" />
@@ -336,7 +354,7 @@ export function Hero() {
               <div className="flex items-center gap-3 pt-0.5">
                 <div className="flex -space-x-2 shrink-0">
                   {["/images/gallery-1.jpg", "/images/PF6A7844_resized.jpg", "/images/studio-07.jpg", "/images/PF6A8152_resized.jpg"].map((src, i) => (
-                    <div key={i} className="w-7 h-7 sm:w-8 sm:h-8 xl:w-8.5 xl:h-8.5 rounded-full border-2 border-background overflow-hidden relative shadow-sm">
+                    <div key={i} className="w-7 h-7 sm:w-8 sm:h-8 xl:w-9 xl:h-9 rounded-full border-2 border-background overflow-hidden relative shadow-sm">
                       <Image src={src} alt="Ученик студии" fill sizes="34px" className="object-cover" />
                     </div>
                   ))}
@@ -422,7 +440,7 @@ export function Hero() {
               tone="warm"
               variant="pill"
               label="Возраст детей"
-              value="5–15 лет"
+              value={content.siteConfig.ageRange || "5–15 лет"}
               delay={0.7}
               className="-bottom-3 left-2 sm:-bottom-4 sm:left-2 lg:-bottom-3 lg:left-3"
               style={{ x: warmX, y: warmY, z: 46 }}
@@ -431,7 +449,7 @@ export function Hero() {
               tone="teal"
               variant="frost"
               label="Опыт работы"
-              value="более 15 лет"
+              value={content.siteConfig.yearsExperience || "более 15 лет"}
               delay={0.85}
               className="-top-3 right-2 sm:-top-4 sm:right-2 lg:-top-3 lg:right-3"
               style={{ x: tealX, y: tealY, z: 62 }}

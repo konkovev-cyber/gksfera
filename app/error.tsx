@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { RefreshCw, Home, MessageCircle, Phone, AlertCircle } from "lucide-react";
 import { siteConfig } from "@/data/site";
+import { toTelHref } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 
 /**
@@ -72,7 +73,7 @@ export default function Error({
           <span className="text-border hidden sm:inline" aria-hidden="true">•</span>
 
           <a
-            href={siteConfig.phoneHref}
+            href={toTelHref(siteConfig.phoneHref, siteConfig.phone)}
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors py-1.5 px-2 rounded-lg hover:bg-accent/40 tabular-nums font-medium"
           >
             <Phone className="w-3.5 h-3.5 text-brand-warm-ink" />

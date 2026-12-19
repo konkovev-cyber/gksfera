@@ -1,4 +1,4 @@
-﻿import { unstable_cache } from "next/cache";
+import { unstable_cache } from "next/cache";
 import { serviceClient } from "./supabase-server";
 import * as defaults from "@/data/site";
 import type { Program, GalleryItem, Review, NewsItem, FAQItem, ScheduleGroup, HeroBanner, NavItem } from "@/data/site";
@@ -142,6 +142,8 @@ async function _getContent(): Promise<{
         data.programOutcomes = value as typeof defaults.programOutcomes;
       } else if (key === "studioMotto" && typeof value === "string") {
         data.studioMotto = value;
+      } else if (key === "newYearMode") {
+        data.siteConfig.newYearMode = value === true || value === "true";
       } else if (key in data.siteConfig && value != null) {
         (data.siteConfig as unknown as Record<string, unknown>)[key] = value;
       }

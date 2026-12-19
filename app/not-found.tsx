@@ -4,6 +4,7 @@ import { MessageCircle, Phone, Home } from "lucide-react";
 // открыться и тогда, когда база недоступна, — и ей всё ещё есть куда предложить
 // написать.
 import { siteConfig } from "@/data/site";
+import { toTelHref } from "@/lib/utils";
 
 export default function NotFound() {
   return (
@@ -33,7 +34,7 @@ export default function NotFound() {
             </a>
           )}
           <a
-            href={siteConfig.phoneHref}
+            href={toTelHref(siteConfig.phoneHref, siteConfig.phone)}
             className="btn-outline h-12 px-6 font-semibold text-sm inline-flex items-center justify-center gap-2 rounded-xl transition-all tabular-nums"
           >
             <Phone className="w-4 h-4 text-brand-warm-ink" />

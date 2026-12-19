@@ -23,6 +23,7 @@ export function Teachers() {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false, scrollable: true });
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [thumbPct, setThumbPct] = useState(25);
   const [selectedTeacherIndex, setSelectedTeacherIndex] = useState<number | null>(null);
 
   const updateEdges = useCallback(() => {
@@ -33,7 +34,9 @@ export function Teachers() {
     const start = el.scrollLeft <= 6;
     const end = !scrollable || el.scrollLeft >= max - 6;
     const progress = max > 0 ? Math.min(1, Math.max(0, el.scrollLeft / max)) : 0;
+    const pct = el.scrollWidth > 0 ? Math.min(100, Math.max(18, (el.clientWidth / el.scrollWidth) * 100)) : 25;
     setScrollProgress(progress);
+    setThumbPct(pct);
     setEdges({ start, end, scrollable });
   }, []);
 
@@ -211,15 +214,17 @@ export function Teachers() {
             </div>
 
             {/* Аккуратный индикатор прогресса прокрутки снизу */}
-            <div className="mt-2 w-full max-w-[200px] mx-auto h-1 bg-border/40 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-primary/70 rounded-full transition-[width,transform] duration-150"
-                style={{
-                  width: `${Math.max(15, (scrollerRef.current ? (scrollerRef.current.clientWidth / scrollerRef.current.scrollWidth) : 0.25) * 100)}%`,
-                  transform: `translateX(${scrollProgress * 250}%)`,
-                }}
-              />
-            </div>
+            {edges.scrollable && (
+              <div className="mt-2 w-full max-w-[200px] mx-auto h-1 bg-border/40 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-primary/70 rounded-full transition-[width,transform] duration-150"
+                  style={{
+                    width: `${thumbPct}%`,
+                    transform: `translateX(${scrollProgress * (((100 - thumbPct) / thumbPct) * 100)}%)`,
+                  }}
+                />
+              </div>
+            )}
           </div>
         </Reveal>
       </div>

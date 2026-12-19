@@ -3,14 +3,16 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X, Phone, MessageCircle, ChevronDown } from "lucide-react";
+import { Menu, X, Phone, MessageCircle, ChevronDown, Snowflake } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useContent } from "./ContentContext";
 import { ThemeToggle } from "./ThemeToggle";
 import { LogoLockup } from "./LogoLockup";
+import { NewYearGarland } from "./NewYearGarland";
+import { isSnowEnabled, setSnowEnabled, subscribeSnow } from "@/lib/newyear";
 import type { NavItem } from "@/data/site";
 
-import { cn } from "@/lib/utils";
+import { cn, safeHref, toTelHref } from "@/lib/utils";
 
 export function Header() {
   const content = useContent();
@@ -18,6 +20,8 @@ export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [snowOn, setSnowOn] = useState(true);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   /** Ключ открытого выпадающего меню на десктопе (по label родителя). */
   const [openKey, setOpenKey] = useState<string | null>(null);
   /** Развёрнутые группы в мобильном drawer. */
@@ -25,6 +29,16 @@ export function Header() {
   const navRef = useRef<HTMLDivElement>(null);
   /** Таймер задержки закрытия дропдауна при уходе курсора (чтобы не «мигал»). */
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setSnowOn(isSnowEnabled());
+    try {
+      if (sessionStorage.getItem("sfera-ny-banner-dismissed") === "1") {
+        setBannerDismissed(true);
+      }
+    } catch {}
+    return subscribeSnow(setSnowOn);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -128,6 +142,19 @@ export function Header() {
     </Link>
   );
 
+  const newYearMode = Boolean(content.siteConfig.newYearMode);
+  const bannerText = String(content.siteConfig.newYearBannerText ?? "").trim();
+  const bannerLinkText = String(content.siteConfig.newYearBannerLinkText ?? "").trim();
+  const bannerHref = safeHref(String(content.siteConfig.newYearBannerHref ?? "#enrollment"));
+  const showBanner = newYearMode && bannerText.length > 0 && !bannerDismissed;
+
+  const dismissBanner = () => {
+    setBannerDismissed(true);
+    try {
+      sessionStorage.setItem("sfera-ny-banner-dismissed", "1");
+    } catch {}
+  };
+
   return (
     <>
       <header
@@ -138,6 +165,34 @@ export function Header() {
             : "bg-transparent"
         )}
       >
+        {showBanner && (
+          <div className="relative z-20 bg-gradient-to-r from-brand-teal/15 via-brand-warm/15 to-brand-teal/15 backdrop-blur-md border-b border-border/40 text-foreground">
+            <div className="container-max px-4 sm:px-6 lg:px-8 min-h-[34px] py-1.5 flex items-center justify-center gap-2.5 text-xs sm:text-[13px] pr-9">
+              <Snowflake className="w-3.5 h-3.5 text-brand-warm-ink shrink-0" aria-hidden="true" />
+              <span className="font-medium text-center leading-snug line-clamp-1 sm:line-clamp-none">
+                {bannerText}
+              </span>
+              {bannerLinkText && (
+                <Link
+                  href={bannerHref}
+                  onClick={(e) => handleNavClick(e, bannerHref)}
+                  className="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
+                >
+                  {bannerLinkText}
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={dismissBanner}
+                aria-label="Скрыть новогоднее объявление"
+                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-1 rounded-full text-foreground/60 hover:text-foreground hover:bg-foreground/10 transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="container-max flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16 md:h-20">
           {/* Логотип — тот же узел, что в подвале: круглая марка + подпись */}
           <Link
@@ -145,7 +200,7 @@ export function Header() {
             className="flex items-center group min-w-0"
             aria-label="Сфера — на главную"
           >
-            <LogoLockup priority />
+            <LogoLockup priority festive={newYearMode} />
           </Link>
 
           {/* Десктоп-меню */}
@@ -228,8 +283,25 @@ export function Header() {
                 кадре: кадр по требованию владельца без управления, а G186
                 разрешает контрол в начале страницы. */}
             <ThemeToggle />
+            {newYearMode && (
+              <button
+                type="button"
+                onClick={() => setSnowEnabled(!snowOn)}
+                aria-pressed={snowOn}
+                aria-label={snowOn ? "Выключить снег" : "Включить снег"}
+                title={snowOn ? "Снег включён (нажмите, чтобы выключить)" : "Снег выключен (нажмите, чтобы включить)"}
+                className={cn(
+                  "inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors",
+                  snowOn
+                    ? "border-brand-teal/40 bg-brand-teal/10 text-brand-teal-ink hover:bg-brand-teal/15"
+                    : "border-border/70 text-foreground/50 hover:text-foreground hover:bg-accent/50"
+                )}
+              >
+                <Snowflake className="w-[17px] h-[17px]" aria-hidden="true" />
+              </button>
+            )}
             <a
-              href={content.siteConfig.phoneHref}
+              href={toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone)}
               className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border/70 text-foreground/80 hover:text-primary hover:border-primary/50 hover:bg-accent/50 transition-colors"
               aria-label={`Позвонить в студию: ${content.siteConfig.phone}`}
               title={content.siteConfig.phone}
@@ -280,6 +352,7 @@ export function Header() {
             </button>
           </div>
         </div>
+        {newYearMode && <NewYearGarland />}
       </header>
 
       {/* Мобильное меню */}
@@ -304,7 +377,7 @@ export function Header() {
             >
               <div className="flex items-center justify-between p-5 border-b border-border">
                 <Link href="/" className="flex items-center group">
-                  <LogoLockup size="sm" />
+                  <LogoLockup size="sm" festive={newYearMode} />
                 </Link>
                 <button
                   className="inline-flex items-center justify-center w-11 h-11 rounded-lg hover:bg-accent transition-colors"
@@ -389,7 +462,7 @@ export function Header() {
 
               <div className="p-5 border-t border-border space-y-3">
                 <a
-                  href={content.siteConfig.phoneHref}
+                  href={toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone)}
                   className="flex items-center justify-center gap-2 w-full h-12 rounded-xl border-2 border-border font-semibold text-foreground hover:bg-accent transition-colors"
                 >
                   <Phone className="w-5 h-5" />

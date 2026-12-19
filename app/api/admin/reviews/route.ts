@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { checkAdmin } from "@/lib/admin-auth";
 import { serviceClient } from "@/lib/supabase-server";
 
@@ -33,7 +33,13 @@ export async function GET() {
       .select()
       .order("sort_order", { ascending: true });
     if (seedErr) return NextResponse.json({ error: seedErr.message }, { status: 500 });
-    revalidatePath("/", "layout");
+    try {
+      revalidateTag("content");
+    } catch {}
+    try {
+    revalidateTag("content");
+  } catch {}
+  revalidatePath("/", "layout");
     return NextResponse.json({ reviews: seeded ?? [] });
   }
 
@@ -73,6 +79,9 @@ export async function PUT(req: NextRequest) {
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  try {
+    revalidateTag("content");
+  } catch {}
   revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

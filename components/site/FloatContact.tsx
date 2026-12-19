@@ -1,11 +1,11 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, Phone, X } from "lucide-react";
 import { useContent } from "./ContentContext";
-import { cn } from "@/lib/utils";
+import { cn, toTelHref } from "@/lib/utils";
 
 /**
  * Плавающая кнопка быстрой связи (правый нижний угол).
@@ -53,7 +53,7 @@ export function FloatContact() {
     // Телефон — всегда
     {
       label: cfg.phone,
-      href: cfg.phoneHref,
+      href: toTelHref(cfg.phoneHref, cfg.phone),
       icon: <Phone className="w-5 h-5" />,
       color: "text-white",
       bg: "bg-brand-warm",
@@ -165,7 +165,7 @@ export function FloatContact() {
               />
             )}
             <motion.span
-              animate={{ rotate: open ? 45 : 0 }}
+              animate={{ rotate: open ? 90 : 0 }}
               transition={{ duration: 0.2 }}
               className="flex items-center justify-center"
             >

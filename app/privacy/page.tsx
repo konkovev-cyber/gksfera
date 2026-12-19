@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/data/site";
+import { toTelHref } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Политика конфиденциальности",
@@ -368,7 +369,7 @@ export default function PrivacyPage() {
             <li>
               Отозвать данное согласие на обработку персональных данных, направив письменное
               заявление Оператору. Отзыв согласия осуществляется путём направления заявления
-              по телефону <a href={`tel:${siteConfig.phoneHref}`} className="text-brand-warm-ink hover:underline">{siteConfig.phone}</a>
+              по телефону <a href={toTelHref(siteConfig.phoneHref, siteConfig.phone)} className="text-brand-warm-ink hover:underline">{siteConfig.phone}</a>
               {" "}или через{" "}
               <a href={siteConfig.vkUrl} target="_blank" rel="noopener noreferrer" className="text-brand-warm-ink hover:underline">
                 {siteConfig.vkDisplay}
@@ -422,7 +423,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Телефон:</strong>{" "}
-                <a href={`tel:${siteConfig.phoneHref}`} className="text-brand-warm-ink hover:underline">
+                <a href={toTelHref(siteConfig.phoneHref, siteConfig.phone)} className="text-brand-warm-ink hover:underline">
                   {siteConfig.phone}
                 </a>
               </li>

@@ -8,7 +8,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MobileCTA } from "@/components/site/MobileCTA";
 import { iconMap } from "@/components/site/program-icons";
-import { ldScript, slugify } from "@/lib/utils";
+import { ldScript, slugify, toTelHref } from "@/lib/utils";
 import { SITE_ORIGIN, type Program, programInterestMap } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -194,7 +194,7 @@ export default async function ProgramsIndexPage() {
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <a
-                  href={cfg.phoneHref}
+                  href={toTelHref(cfg.phoneHref, cfg.phone)}
                   className="btn-outline inline-flex items-center gap-2 h-12 px-6 font-semibold text-sm"
                 >
                   <Phone className="w-4 h-4" />

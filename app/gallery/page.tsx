@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Phone, Images } from "lucide-react";
 import { getContent } from "@/lib/content";
-import { ldScript } from "@/lib/utils";
+import { ldScript, toAbsoluteUrl, toTelHref } from "@/lib/utils";
 import { SITE_ORIGIN } from "@/data/site";
 import { ContentProvider } from "@/components/site/ContentContext";
 import { Header } from "@/components/site/Header";
@@ -41,7 +41,7 @@ export default async function GalleryPage() {
     numberOfItems: items.length,
     image: items.map((i) => ({
       "@type": "ImageObject",
-      contentUrl: `${SITE_ORIGIN}${i.src.startsWith("/") ? "" : "/"}${i.src}`,
+      contentUrl: toAbsoluteUrl(i.src, SITE_ORIGIN),
       caption: i.alt,
     })),
   };
@@ -113,7 +113,7 @@ export default async function GalleryPage() {
                 {/* Телефон символом — как на страницах направлений: номеру не
                     хватает ширины, и он рвётся по цифрам. */}
                 <a
-                  href={data.siteConfig.phoneHref}
+                  href={toTelHref(data.siteConfig.phoneHref, data.siteConfig.phone)}
                   aria-label={`Позвонить: ${data.siteConfig.phone}`}
                   title={data.siteConfig.phone}
                   className="inline-flex items-center justify-center h-11 w-11 shrink-0 rounded-full border-2 border-border text-foreground hover:border-primary hover:text-primary transition-colors"

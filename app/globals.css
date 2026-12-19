@@ -807,6 +807,20 @@
   .blob-drift { animation: none; }
 }
 
+/* Новогодняя гирлянда: мягкое мерцание огоньков */
+@keyframes ny-twinkle {
+  0%, 100% { opacity: 0.48; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+.ny-bulb {
+  animation: ny-twinkle 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-bulb { animation: none; opacity: 0.85; }
+}
+
 /* Рубильник «пауза анимаций» в шапке (см. lib/motion.ts): останавливает всё,
    что движется само, включая смену фото в герое — её таймер читает тот же
    атрибут. Отличие от prefers-reduced-motion: это явная воля пользователя
@@ -818,7 +832,8 @@ html[data-motion="paused"] .marquee-wave,
 html[data-motion="paused"] .belt,
 html[data-motion="paused"] .belt-row,
 html[data-motion="paused"] .hero-breathe,
-html[data-motion="paused"] .blob-drift {
+html[data-motion="paused"] .blob-drift,
+html[data-motion="paused"] .ny-bulb {
   animation-play-state: paused !important;
 }
 

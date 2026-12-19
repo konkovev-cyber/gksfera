@@ -15,10 +15,12 @@ import {
   Baby,
   Compass,
   MessageSquare,
+  Snowflake,
 } from "lucide-react";
 import { useContent } from "./ContentContext";
 import { Reveal } from "./Reveal";
-import { cn } from "@/lib/utils";
+import { FestiveConfetti } from "./FestiveConfetti";
+import { cn, toTelHref } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 
 type FormState = {
@@ -204,25 +206,33 @@ export function EnrollmentForm() {
   };
 
   if (status === "success") {
+    const newYearMode = Boolean(content.siteConfig.newYearMode);
     return (
       <section id="enrollment" className="section-padding relative overflow-hidden">
         <div className="container-max relative z-10">
           <Reveal>
-            <div className="glass max-w-md mx-auto text-center rounded-2xl p-7 sm:p-9" role="status" aria-live="polite">
+            <div className="glass relative overflow-hidden max-w-md mx-auto text-center rounded-2xl p-7 sm:p-9" role="status" aria-live="polite">
+              {newYearMode && <FestiveConfetti />}
               {/* Чип успеха был green-100/600 — единственный «несайтовый» цвет
                   на странице; в палитре из двух акцентов роль успеха играет тил. */}
-              <div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-full bg-brand-teal/12 ring-1 ring-brand-teal/30">
+              <div className="relative z-10 mx-auto mb-5 grid h-14 w-14 place-items-center rounded-full bg-brand-teal/12 ring-1 ring-brand-teal/30">
                 <CheckCircle2 className="w-7 h-7 text-brand-teal-ink" />
               </div>
-              <h2 className="font-display font-extrabold text-2xl text-foreground mb-3">
+              <h2 className="relative z-10 font-display font-extrabold text-2xl text-foreground mb-3">
                 Спасибо! Заявка отправлена.
               </h2>
-              <p className="text-foreground/70 leading-relaxed">
+              <p className="relative z-10 text-foreground/70 leading-relaxed">
                 Мы свяжемся с вами в ближайшее время.
               </p>
+              {newYearMode && (
+                <p className="relative z-10 mt-3 inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-brand-warm/12 text-brand-warm-ink text-xs font-semibold">
+                  <Snowflake className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>С наступающим Новым годом!</span>
+                </p>
+              )}
               <button
                 onClick={() => setStatus("idle")}
-                className="btn-outline mt-6 h-10 px-5 font-semibold text-sm"
+                className="relative z-10 btn-outline mt-6 h-10 px-5 font-semibold text-sm block mx-auto"
               >
                 Отправить ещё одну заявку
               </button>
@@ -259,7 +269,7 @@ export function EnrollmentForm() {
                   пилюля приподнимается, рамка теплеет и появляется свечение. */}
               <div className="mt-7 flex flex-col sm:flex-row lg:flex-col gap-3 max-w-md">
                 <a
-                  href={content.siteConfig.phoneHref}
+                  href={toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone)}
                   className="pill-contact flex-1 justify-center lg:justify-start"
                 >
                   <span className="grid place-items-center w-9 h-9 rounded-full bg-brand-warm/12 ring-1 ring-brand-warm/25 flex-shrink-0">

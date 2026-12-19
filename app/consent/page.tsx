@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/data/site";
+import { toTelHref } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Согласие на обработку персональных данных",
@@ -71,7 +72,7 @@ export default function ConsentPage() {
           <br />
           {siteConfig.city}, {siteConfig.address}
           <br />
-          Телефон: <a href={siteConfig.phoneHref}>{siteConfig.phone}</a>
+          Телефон: <a href={toTelHref(siteConfig.phoneHref, siteConfig.phone)}>{siteConfig.phone}</a>
           <br />
           Сообщения:{" "}
           <a href={siteConfig.vkUrl} target="_blank" rel="noopener noreferrer">

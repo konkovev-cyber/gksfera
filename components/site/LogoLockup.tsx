@@ -18,32 +18,50 @@ type Props = {
   priority?: boolean;
   /** подпись под названием */
   caption?: string;
+  /** праздничный акцент (новогодняя шапочка на эмблеме) */
+  festive?: boolean;
   className?: string;
 };
 
 export const LOGO_CAPTION = "Студия · Горячий Ключ";
 
-export function LogoLockup({ size = "md", onDark = false, priority = false, caption = LOGO_CAPTION, className }: Props) {
+export function LogoLockup({ size = "md", onDark = false, priority = false, caption = LOGO_CAPTION, festive = false, className }: Props) {
   const box = size === "sm" ? "w-10 h-10" : "w-11 h-11";
   const title = size === "sm" ? "text-base" : "text-lg sm:text-xl";
 
   return (
     <div className={cn("flex items-center gap-2.5 sm:gap-3 min-w-0", className)}>
-      <div
-        className={cn(
-          "relative flex-shrink-0 rounded-full overflow-hidden bg-paper shadow-sm transition-transform duration-300 group-hover:scale-105",
-          box,
-          onDark ? "ring-1 ring-on-scrim/15" : "ring-1 ring-hairline/60",
+      <div className="relative flex-shrink-0 overflow-visible">
+        <div
+          className={cn(
+            "relative rounded-full overflow-hidden bg-paper shadow-sm transition-transform duration-300 group-hover:scale-105",
+            box,
+            onDark ? "ring-1 ring-on-scrim/15" : "ring-1 ring-hairline/60",
+          )}
+        >
+          <Image
+            src="/images/logo-icon.png"
+            alt="Логотип студии «Сфера»"
+            width={88}
+            height={88}
+            priority={priority}
+            className="w-full h-full object-cover"
+          />
+        </div>
+        {festive && (
+          <svg
+            viewBox="0 0 36 32"
+            aria-hidden="true"
+            className="absolute -top-2.5 -right-2 w-6 h-6 rotate-12 pointer-events-none drop-shadow-sm"
+          >
+            <path
+              d="M6 21 C8 9 19 3 29 9 C26 15 24 19 25 22 Z"
+              fill="#D64045"
+            />
+            <rect x="4" y="19" width="23" height="5.5" rx="2.75" fill="#FFFFFF" />
+            <circle cx="30" cy="9" r="3.5" fill="#FFFFFF" />
+          </svg>
         )}
-      >
-        <Image
-          src="/images/logo-icon.png"
-          alt="Логотип студии «Сфера»"
-          width={88}
-          height={88}
-          priority={priority}
-          className="w-full h-full object-cover"
-        />
       </div>
       <div className="flex flex-col leading-tight min-w-0">
         <span

@@ -7,7 +7,7 @@ import {
   Sparkles, Phone, CheckCircle2, MessageCircle, MapPin, Star, Wallet,
 } from "lucide-react";
 import { getContent } from "@/lib/content";
-import { slugify, ldScript } from "@/lib/utils";
+import { slugify, ldScript, toTelHref } from "@/lib/utils";
 import { ContentProvider } from "@/components/site/ContentContext";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -208,7 +208,7 @@ export default async function ProgramPage({ params }: Props) {
                     блоке контактов и подвале, так что глиф ничего не
                     скрывает; доступное имя кнопки — полное. */}
                 <a
-                  href={data.siteConfig.phoneHref}
+                  href={toTelHref(data.siteConfig.phoneHref, data.siteConfig.phone)}
                   aria-label={`Позвонить: ${data.siteConfig.phone}`}
                   title={data.siteConfig.phone}
                   className="inline-flex items-center justify-center h-12 w-12 shrink-0 rounded-full border-2 border-border bg-card/80 text-foreground hover:border-brand-warm hover:text-brand-warm-ink transition-colors"
@@ -315,7 +315,7 @@ export default async function ProgramPage({ params }: Props) {
                 </div>
                 <div className="flex flex-col gap-2 sm:min-w-[220px]">
                   <a
-                    href={data.siteConfig.phoneHref}
+                    href={toTelHref(data.siteConfig.phoneHref, data.siteConfig.phone)}
                     className="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-full bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors"
                   >
                     <Phone className="w-4 h-4" /> Позвонить
@@ -406,7 +406,7 @@ export default async function ProgramPage({ params }: Props) {
                   <ArrowRight className="w-5 h-5" />
                 </Link>
                 <a
-                  href={data.siteConfig.phoneHref}
+                  href={toTelHref(data.siteConfig.phoneHref, data.siteConfig.phone)}
                   aria-label={`Позвонить: ${data.siteConfig.phone}`}
                   title={data.siteConfig.phone}
                   className="inline-flex items-center justify-center h-12 w-12 shrink-0 rounded-full border-2 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 transition-colors"

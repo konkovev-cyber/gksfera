@@ -1,6 +1,7 @@
 import { getContent } from "@/lib/content";
 import { ContentProvider } from "@/components/site/ContentContext";
 import { FloatContact } from "./FloatContact";
+import { NewYearDecor } from "./NewYearDecor";
 
 /**
  * Серверная обёртка: подгружает данные из Supabase и оборачивает
@@ -12,6 +13,7 @@ export async function FloatContactServer() {
   const { data } = await getContent();
   return (
     <ContentProvider value={data}>
+      <NewYearDecor enabled={Boolean(data.siteConfig.newYearMode)} />
       <FloatContact />
     </ContentProvider>
   );

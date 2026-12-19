@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 
 import { Phone, MessageCircle, MapPin, Navigation, Clock } from "lucide-react";
 import { useContent } from "./ContentContext";
 
 import { Reveal } from "./Reveal";
+import { toTelHref } from "@/lib/utils";
 
 /**
  * «Где нас найти» — та же стеклоткань, что и в форме записи: слева стеклянная
@@ -31,7 +32,7 @@ export function Contact() {
       tone: "warm" as const,
       label: "Телефон",
       value: content.siteConfig.phone,
-      href: content.siteConfig.phoneHref,
+      href: toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone),
     },
     // Порядок отражает реальность связи: из мессенджеров в России штатно работает
     // MAX, поэтому он идёт первым, а VK — как соцсеть, вторым. Если ссылки в
@@ -126,7 +127,7 @@ export function Contact() {
 
                 <div className="mt-6 flex flex-col sm:flex-row gap-3">
                   <a
-                    href={content.siteConfig.phoneHref}
+                    href={toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone)}
                     className="btn-cta h-12 px-5 font-semibold text-sm flex-1"
                   >
                     <Phone className="w-4 h-4" />

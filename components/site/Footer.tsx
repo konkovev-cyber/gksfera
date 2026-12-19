@@ -1,22 +1,28 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Phone, MapPin, MessageCircle } from "lucide-react";
 import { useContent } from "./ContentContext";
 import { LogoLockup } from "./LogoLockup";
+import { toTelHref } from "@/lib/utils";
 
 
 export function Footer() {
   const content = useContent();
+  const router = useRouter();
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
     if (href.startsWith("#")) {
       e.preventDefault();
-      const el = document.querySelector(href);
+      const valid = /^#[a-zA-Z_][\w-]*$/.test(href);
+      const el = valid ? document.querySelector(href) : null;
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        router.push(`/${href}`);
       }
     }
   };
@@ -46,7 +52,7 @@ export function Footer() {
           {/* Логотип + слоган */}
           <div className="col-span-2 lg:col-span-1">
             <div className="mb-3">
-              <LogoLockup onDark />
+              <LogoLockup onDark festive={Boolean(content.siteConfig.newYearMode)} />
             </div>
             <p className="text-sm text-on-scrim/70 leading-relaxed max-w-xs">
               {content.siteConfig.fullName}
@@ -98,7 +104,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href={content.siteConfig.phoneHref}
+                  href={toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone)}
                   className="inline-flex items-center gap-2.5 min-h-[40px] lg:min-h-[28px] text-sm text-on-scrim/60 hover:text-brand-warm transition-colors"
                 >
                   <Phone className="w-4 h-4 text-brand-warm flex-shrink-0" />

@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { type TeacherItem, getTeacherMerits } from "@/lib/teachers";
+import { toTelHref } from "@/lib/utils";
 import { useContent } from "./ContentContext";
 
 interface SpecialistModalProps {
@@ -200,7 +201,7 @@ export function SpecialistModal({
               {/* Кнопка записи и контакты */}
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-border/60">
                 <a
-                  href={`tel:${content.siteConfig.phoneHref || content.siteConfig.phone}`}
+                  href={toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone)}
                   className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-primary text-primary-foreground font-semibold text-sm shadow-md hover:bg-primary/90 transition-all"
                 >
                   <Phone className="w-4 h-4" />

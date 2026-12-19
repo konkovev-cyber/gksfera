@@ -1463,6 +1463,55 @@ export default function AdminPage() {
         {/* ─── Настройки ─── */}
         {tab === "settings" && (
           <div className="space-y-6">
+            {/* Новогоднее оформление */}
+            <Section title="🎄 Новогоднее оформление сайта" subtitle="Включайте и выключайте праздничный режим одним нажатием (снег, гирлянда, логотип, плашка, салют при отправке заявки)">
+              <div className="space-y-4">
+                <label className="flex items-start justify-between gap-4 p-3.5 rounded-xl bg-muted/40 border border-border/60 cursor-pointer hover:bg-muted/60 transition-colors">
+                  <div>
+                    <div className="font-semibold text-sm text-foreground">Новогодний режим</div>
+                    <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                      Включает мягкий падающий снег, тёплую гирлянду под шапкой, новогоднюю шапочку на логотипе, верхнюю плашку и салют при записи. Посетители могут отдельно выключить снег кнопкой-снежинкой в шапке.
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(siteConfig.newYearMode)}
+                    onChange={(e) => setSiteConfig((p) => ({ ...p, newYearMode: e.target.checked }))}
+                    className="mt-0.5 w-5 h-5 accent-primary rounded cursor-pointer shrink-0"
+                  />
+                </label>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2">
+                    <Field label="Текст праздничной плашки вверху сайта" hint="Анонс новогодних мастер-классов, утренников или график на каникулы. Оставьте пустым, чтобы скрыть плашку.">
+                      <input
+                        className={inputCls}
+                        value={String(siteConfig.newYearBannerText ?? "")}
+                        onChange={(e) => setSiteConfig((p) => ({ ...p, newYearBannerText: e.target.value }))}
+                        placeholder="С наступающим Новым годом! Запись на зимние и январские занятия уже открыта"
+                      />
+                    </Field>
+                  </div>
+                  <Field label="Текст кнопки на плашке" hint="Короткий призыв (например: Записаться, Расписание, Подробнее)">
+                    <input
+                      className={inputCls}
+                      value={String(siteConfig.newYearBannerLinkText ?? "")}
+                      onChange={(e) => setSiteConfig((p) => ({ ...p, newYearBannerLinkText: e.target.value }))}
+                      placeholder="Записаться"
+                    />
+                  </Field>
+                  <Field label="Куда ведёт кнопка на плашке" hint="Якорь на главной (#enrollment) или страница (/raspisanie, /news)">
+                    <input
+                      className={inputCls}
+                      value={String(siteConfig.newYearBannerHref ?? "")}
+                      onChange={(e) => setSiteConfig((p) => ({ ...p, newYearBannerHref: e.target.value }))}
+                      placeholder="#enrollment"
+                    />
+                  </Field>
+                </div>
+              </div>
+            </Section>
+
             {/* Контакты */}
             <Section title="📞 Телефоны и мессенджеры" subtitle="Способы связи для родителей (отображаются в шапке, подвале и контактах)">
               <div className="grid sm:grid-cols-2 gap-4">

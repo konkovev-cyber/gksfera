@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Phone, Sparkles } from "lucide-react";
 import { getContent } from "@/lib/content";
-import { ldScript } from "@/lib/utils";
+import { ldScript, toAbsoluteUrl, toTelHref } from "@/lib/utils";
 import { SITE_ORIGIN } from "@/data/site";
 import { ContentProvider } from "@/components/site/ContentContext";
 import { Header } from "@/components/site/Header";
@@ -45,7 +45,7 @@ export default async function SpecialistsPage() {
         name: t.name,
         jobTitle: t.role,
         description: t.bio,
-        image: t.photo ? `${SITE_ORIGIN}${t.photo.startsWith("/") ? "" : "/"}${t.photo}` : undefined,
+        image: t.photo ? toAbsoluteUrl(t.photo, SITE_ORIGIN) : undefined,
       },
     })),
   };
@@ -98,7 +98,7 @@ export default async function SpecialistsPage() {
               </p>
             </div>
             <a
-              href={`tel:${data.siteConfig.phoneHref || data.siteConfig.phone}`}
+              href={toTelHref(data.siteConfig.phoneHref, data.siteConfig.phone)}
               className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-primary text-primary-foreground font-semibold text-sm shadow-md hover:bg-primary/90 transition-all shrink-0"
             >
               <Phone className="w-4 h-4" />

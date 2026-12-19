@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Phone, MessageCircle, Pencil } from "lucide-react";
 import { useContent } from "./ContentContext";
+import { toTelHref } from "@/lib/utils";
 
 
 export function MobileCTA() {
   const content = useContent();
+  const router = useRouter();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -21,7 +24,11 @@ export function MobileCTA() {
 
   const scrollToEnrollment = () => {
     const el = document.querySelector("#enrollment");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      router.push("/#enrollment");
+    }
   };
 
   if (!visible) return null;
@@ -31,7 +38,7 @@ export function MobileCTA() {
       <div className="bg-background/95 backdrop-blur-xl border-t border-border shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.1)] px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center gap-2">
           <a
-            href={content.siteConfig.phoneHref}
+            href={toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone)}
             className="flex flex-col items-center justify-center flex-1 h-12 rounded-xl bg-card border border-border/60 active:scale-95 transition-transform"
             aria-label="Позвонить"
           >

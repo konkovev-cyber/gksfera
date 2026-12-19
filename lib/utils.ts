@@ -51,3 +51,22 @@ export function safeHref(url: string): string {
   if (/^(https?:\/\/|mailto:|tel:|#|\/)/i.test(u)) return u;
   return "#";
 }
+
+/** Нормализует телефон в корректный tel:-href (убирает дублирующий префикс tel: и лишние символы). */
+export function toTelHref(phoneHref?: string, phone?: string): string {
+  const raw = String(phoneHref || phone || "").trim().replace(/^tel:/i, "").trim();
+  if (!raw) return "#";
+  const hasPlus = raw.startsWith("+");
+  const digitsOnly = raw.replace(/\D/g, "");
+  if (!digitsOnly) return "#";
+  return `tel:${hasPlus ? "+" : ""}${digitsOnly}`;
+}
+
+/** Превращает относительный путь в абсолютный URL, не дублируя origin для внешних ссылок. */
+export function toAbsoluteUrl(url: string, origin: string): string {
+  const u = String(url ?? "").trim();
+  if (!u) return origin;
+  if (/^https?:\/\//i.test(u)) return u;
+  const base = origin.replace(/\/+$/, "");
+  return `${base}${u.startsWith("/") ? "" : "/"}${u}`;
+}
