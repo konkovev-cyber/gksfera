@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { X, Check, Copy } from "lucide-react";
+import { X, Check, Copy, Share2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function SharePopup({
@@ -17,6 +17,11 @@ export function SharePopup({
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const [canNativeShare, setCanNativeShare] = useState(false);
+
+  useEffect(() => {
+    setCanNativeShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
+  }, []);
 
   const encoded = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
@@ -116,7 +121,16 @@ export function SharePopup({
       </div>
 
       {/* Копирование ссылки */}
-      <div className="p-3">
+      <div className="p-3 space-y-2">
+        {canNativeShare && (
+          <button
+            onClick={() => navigator.share({ title, url }).catch(() => {})}
+            className="w-full h-9 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center gap-2 text-xs font-semibold transition-colors"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>Отправить через приложение…</span>
+          </button>
+        )}
         <button
           onClick={handleCopy}
           className="w-full h-9 rounded-xl border border-border/60 bg-muted/50 hover:bg-accent flex items-center justify-center gap-2 text-xs font-medium text-foreground transition-colors"

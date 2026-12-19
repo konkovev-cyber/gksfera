@@ -122,18 +122,61 @@ export function EnrollmentForm() {
     mountedAt.current = Date.now();
   }, []);
 
-  // Автоподбор направления из query-параметра (?interest=...)
+  // Автоподбор направления, возраста и комментария из query-параметра (?interest=...&comment=...&age=...)
   useEffect(() => {
-    const interest = searchParams.get("interest");
-    if (interest && content.enrollmentInterests.includes(interest)) {
-      setForm((prev) => ({ ...prev, interest }));
-      // Убираем параметр из URL, чтобы при обновлении не сбрасывался
-      const url = new URL(window.location.href);
-      url.searchParams.delete("interest");
-      router.replace(url.pathname + url.hash, { scroll: false });
-    }
+    const rawInterest = searchParams.get("interest");
+    const rawComment = searchParams.get("comment");
+    const rawAge = searchParams.get("age");
+    if (!rawInterest && !rawComment && !rawAge) return;
+
+    const matchInterest = (q: string | null) => {
+      if (!q) return "";
+      const exact = content.enrollmentInterests.find((x) => x === q);
+      if (exact) return exact;
+      const lower = q.toLowerCase();
+      return content.enrollmentInterests.find((x) => x.toLowerCase().includes(lower) || lower.includes(x.toLowerCase())) ?? "";
+    };
+
+    const matched = matchInterest(rawInterest);
+    setForm((prev) => ({
+      ...prev,
+      interest: matched || prev.interest,
+      comment: rawComment ? rawComment : prev.comment,
+      childAge: rawAge ? rawAge : prev.childAge,
+    }));
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("interest");
+    url.searchParams.delete("comment");
+    url.searchParams.delete("age");
+    router.replace(url.pathname + url.hash, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Мгновенное предзаполнение с этой же страницы (квиз, модалка педагога, тарифы)
+  useEffect(() => {
+    const onPrefill = (e: Event) => {
+      const detail = (e as CustomEvent<{ interest?: string; comment?: string; childAge?: string }>).detail;
+      if (!detail) return;
+      const matchInterest = (q?: string) => {
+        if (!q) return "";
+        const exact = content.enrollmentInterests.find((x) => x === q);
+        if (exact) return exact;
+        const lower = q.toLowerCase();
+        return content.enrollmentInterests.find((x) => x.toLowerCase().includes(lower) || lower.includes(x.toLowerCase())) ?? "";
+      };
+      const matched = matchInterest(detail.interest);
+      setStatus("idle");
+      setForm((prev) => ({
+        ...prev,
+        interest: matched || prev.interest,
+        comment: detail.comment ?? prev.comment,
+        childAge: detail.childAge ?? prev.childAge,
+      }));
+    };
+    window.addEventListener("sfera-prefill-enrollment", onPrefill);
+    return () => window.removeEventListener("sfera-prefill-enrollment", onPrefill);
+  }, [content.enrollmentInterests]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>

@@ -1,10 +1,10 @@
 "use client";
 
-import { Phone, MessageCircle, MapPin, Navigation, Clock } from "lucide-react";
+import { Phone, MessageCircle, MapPin, Navigation, Clock, Star, ExternalLink } from "lucide-react";
 import { useContent } from "./ContentContext";
 
 import { Reveal } from "./Reveal";
-import { toTelHref } from "@/lib/utils";
+import { safeHref, toTelHref } from "@/lib/utils";
 
 /**
  * «Где нас найти» — та же стеклоткань, что и в форме записи: слева стеклянная
@@ -18,6 +18,10 @@ export function Contact() {
   const content = useContent();
   const mapsLink = `https://yandex.ru/maps/?text=${encodeURIComponent(content.siteConfig.mapQuery)}`;
   const routeLink = `https://yandex.ru/maps/?rtext=~${encodeURIComponent(content.siteConfig.mapQuery)}`;
+  const yandexMapsUrl = String(content.siteConfig.yandexMapsUrl ?? "").trim();
+  const twoGisUrl = String(content.siteConfig.twoGisUrl ?? "").trim();
+  const entrancePhoto = String(content.siteConfig.entrancePhoto ?? "").trim();
+  const entranceHint = String(content.siteConfig.entranceHint ?? "").trim();
 
   const rows = [
     {
@@ -181,28 +185,88 @@ export function Contact() {
                   Построить маршрут
                 </a>
               </div>
+
+              {(yandexMapsUrl || twoGisUrl) && (
+                <div className="flex flex-col sm:flex-row gap-3">
+                  {yandexMapsUrl && (
+                    <a
+                      href={safeHref(yandexMapsUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pill-contact flex-1 justify-center text-sm font-semibold text-foreground"
+                    >
+                      <span className="grid place-items-center w-9 h-9 rounded-full bg-amber-500/15 ring-1 ring-amber-500/30 flex-shrink-0">
+                        <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                      </span>
+                      Отзывы на Яндекс.Картах
+                    </a>
+                  )}
+                  {twoGisUrl && (
+                    <a
+                      href={safeHref(twoGisUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pill-contact flex-1 justify-center text-sm font-semibold text-foreground"
+                    >
+                      <span className="grid place-items-center w-9 h-9 rounded-full bg-emerald-500/15 ring-1 ring-emerald-500/30 flex-shrink-0">
+                        <ExternalLink className="w-4 h-4 text-emerald-600" />
+                      </span>
+                      Открыть в 2ГИС
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </Reveal>
 
-          {/* Карта — iframe Яндекс Конструктора */}
+          {/* Карта + ориентир входа */}
           <Reveal delay={0.1}>
-            <div className="relative w-full h-full min-h-[420px] lg:min-h-0 rounded-2xl overflow-hidden glass p-1.5 flex flex-col">
-              <div className="group relative w-full flex-1 min-h-[380px] rounded-xl overflow-hidden bg-muted">
-                <iframe
-                  src="https://maps.google.com/maps?q=44.629878,39.121598&z=16&output=embed&hl=ru"
-                  width="100%"
-                  height="100%"
-                  frameBorder="0"
-                  allowFullScreen
-                  loading="lazy"
-                  title="Карта: Учебно-развивающая студия «Сфера»"
-                  className="absolute inset-0 w-full h-full"
-                  style={{ border: 0 }}
-                />
-
-
-
+            <div className="flex flex-col gap-3 h-full">
+              <div className="relative w-full flex-1 min-h-[380px] rounded-2xl overflow-hidden glass p-1.5 flex flex-col">
+                <div className="group relative w-full flex-1 min-h-[360px] rounded-xl overflow-hidden bg-muted">
+                  <iframe
+                    src="https://maps.google.com/maps?q=44.629878,39.121598&z=16&output=embed&hl=ru"
+                    width="100%"
+                    height="100%"
+                    frameBorder="0"
+                    allowFullScreen
+                    loading="lazy"
+                    title="Карта: Учебно-развивающая студия «Сфера»"
+                    className="absolute inset-0 w-full h-full"
+                    style={{ border: 0 }}
+                  />
+                </div>
               </div>
+
+              {(entrancePhoto || entranceHint) && (
+                <div className="glass rounded-2xl p-3.5 border border-border/60 flex items-center gap-3.5">
+                  {entrancePhoto && (
+                    <a
+                      href={safeHref(entrancePhoto)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 w-24 h-16 rounded-xl overflow-hidden border border-border/60 bg-muted block"
+                      title="Открыть фото входа в полном размере"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={entrancePhoto}
+                        alt="Вход в учебно-развивающую студию «Сфера»"
+                        loading="lazy"
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                      />
+                    </a>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-brand-warm-ink">
+                      Как нас найти
+                    </p>
+                    <p className="text-sm text-foreground/85 leading-snug mt-0.5">
+                      {entranceHint || `${content.siteConfig.address}, ${content.siteConfig.addressDetails}`}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </Reveal>
         </div>

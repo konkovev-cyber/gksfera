@@ -4,6 +4,7 @@ import { Hero } from "@/components/site/Hero";
 import { TaskPicker } from "@/components/site/TaskPicker";
 import { About } from "@/components/site/About";
 import { Programs } from "@/components/site/Programs";
+import { Pricing } from "@/components/site/Pricing";
 import { Results } from "@/components/site/Results";
 import { TrustStats } from "@/components/site/TrustStats";
 import { LearningExperience } from "@/components/site/LearningExperience";
@@ -44,6 +45,7 @@ const SECTIONS: Record<string, { el: ReactNode; vis?: keyof Visibility }> = {
   tasks: { el: <TaskPicker />, vis: "tasks" },
   about: { el: <About />, vis: "about" },
   programs: { el: <Programs />, vis: "programs" },
+  pricing: { el: <Pricing />, vis: "pricing" },
   results: { el: <Results />, vis: "results" },
   truststats: { el: <TrustStats />, vis: "truststats" },
   learning: { el: <LearningExperience />, vis: "learning" },

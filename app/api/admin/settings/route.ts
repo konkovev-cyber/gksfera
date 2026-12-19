@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { checkAdmin } from "@/lib/admin-auth";
 import { getContent } from "@/lib/content";
@@ -26,6 +26,8 @@ export async function GET() {
     trustStats: data.trustStats,
     programOutcomes: data.programOutcomes,
     studioMotto: data.studioMotto,
+    pricingPlans: data.pricingPlans,
+    pricingNote: data.pricingNote,
     visibility,
   });
 }
@@ -49,6 +51,8 @@ export async function PUT(req: NextRequest) {
     trustStats?: unknown[];
     programOutcomes?: Record<string, unknown>;
     studioMotto?: string;
+    pricingPlans?: unknown[];
+    pricingNote?: string;
   } | null;
   if (!body) return NextResponse.json({ error: "bad body" }, { status: 400 });
 
@@ -185,6 +189,24 @@ export async function PUT(req: NextRequest) {
     const { error } = await db.from("site_settings").upsert({
       key: "studioMotto",
       value: body.studioMotto,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  if (body.pricingPlans && Array.isArray(body.pricingPlans)) {
+    const { error } = await db.from("site_settings").upsert({
+      key: "pricingPlans",
+      value: body.pricingPlans,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  if (typeof body.pricingNote === "string") {
+    const { error } = await db.from("site_settings").upsert({
+      key: "pricingNote",
+      value: body.pricingNote,
       updated_at: new Date().toISOString(),
     });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });

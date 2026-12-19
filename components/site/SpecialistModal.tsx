@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -12,8 +13,11 @@ import {
   ChevronRight,
   Award,
   CheckCircle2,
+  CalendarCheck,
+  FileCheck2,
+  ZoomIn,
 } from "lucide-react";
-import { type TeacherItem, getTeacherMerits } from "@/lib/teachers";
+import { type TeacherItem, getTeacherMerits, getTeacherCertificates } from "@/lib/teachers";
 import { toTelHref } from "@/lib/utils";
 import { useContent } from "./ContentContext";
 
@@ -31,9 +35,15 @@ export function SpecialistModal({
   onNavigate,
 }: SpecialistModalProps) {
   const content = useContent();
+  const router = useRouter();
+  const [activeCert, setActiveCert] = useState<string | null>(null);
   const isOpen = currentIndex !== null && !!specialists[currentIndex];
   const specialist = isOpen ? specialists[currentIndex] : null;
   const total = specialists.length;
+
+  useEffect(() => {
+    setActiveCert(null);
+  }, [currentIndex, isOpen]);
 
   const handlePrev = useCallback(() => {
     if (currentIndex === null || total <= 1) return;
@@ -54,10 +64,14 @@ export function SpecialistModal({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
-      } else if (e.key === "ArrowLeft") {
+        if (activeCert) {
+          setActiveCert(null);
+        } else {
+          onClose();
+        }
+      } else if (e.key === "ArrowLeft" && !activeCert) {
         handlePrev();
-      } else if (e.key === "ArrowRight") {
+      } else if (e.key === "ArrowRight" && !activeCert) {
         handleNext();
       }
     };
@@ -67,11 +81,25 @@ export function SpecialistModal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose, handlePrev, handleNext]);
+  }, [isOpen, activeCert, onClose, handlePrev, handleNext]);
 
   const merits = specialist ? getTeacherMerits(specialist) : [];
+  const certificates = specialist ? getTeacherCertificates(specialist) : [];
   const badgeText = specialist?.badge?.trim() || "Специалист студии";
   const hasBio = Boolean(specialist?.bio && specialist.bio.trim().length > 0);
+
+  const handleBookOnline = () => {
+    if (!specialist) return;
+    const comment = `Запись к специалисту: ${specialist.name}${specialist.role ? ` (${specialist.role})` : ""}`;
+    onClose();
+    const el = document.querySelector("#enrollment");
+    if (el) {
+      window.dispatchEvent(new CustomEvent("sfera-prefill-enrollment", { detail: { comment } }));
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      router.push(`/?comment=${encodeURIComponent(comment)}#enrollment`);
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -198,15 +226,57 @@ export function SpecialistModal({
                 </div>
               )}
 
-              {/* Кнопка записи и контакты */}
+              {/* Дипломы и сертификаты — отображается только если добавлены в админке */}
+              {certificates.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2 text-foreground font-semibold text-sm">
+                    <FileCheck2 className="w-4 h-4 text-brand-teal-ink" />
+                    <span>Дипломы и сертификаты</span>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                    {certificates.map((src, ci) => (
+                      <button
+                        key={ci}
+                        type="button"
+                        onClick={() => setActiveCert(src)}
+                        className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-border/70 bg-muted hover:border-primary/60 transition-colors"
+                        aria-label={`Открыть диплом или сертификат ${ci + 1}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={src}
+                          alt={`Сертификат специалиста ${specialist.name} — ${ci + 1}`}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <span className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
+                          <ZoomIn className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Кнопки записи и контакты */}
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-border/60">
-                <a
-                  href={toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone)}
-                  className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-primary text-primary-foreground font-semibold text-sm shadow-md hover:bg-primary/90 transition-all"
-                >
-                  <Phone className="w-4 h-4" />
-                  <span>Записаться к специалисту</span>
-                </a>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleBookOnline}
+                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm shadow-md hover:bg-primary/90 transition-all"
+                  >
+                    <CalendarCheck className="w-4 h-4" />
+                    <span>Записаться онлайн</span>
+                  </button>
+                  <a
+                    href={toTelHref(content.siteConfig.phoneHref, content.siteConfig.phone)}
+                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-border bg-card text-foreground font-semibold text-sm hover:border-primary/50 hover:bg-accent/50 transition-all"
+                  >
+                    <Phone className="w-4 h-4 text-brand-warm-ink" />
+                    <span>Позвонить</span>
+                  </a>
+                </div>
 
                 {total > 1 && (
                   <div className="flex items-center justify-center gap-2 lg:hidden">
@@ -234,6 +304,30 @@ export function SpecialistModal({
               </div>
             </div>
           </motion.div>
+
+          {/* Просмотр диплома/сертификата в полном размере */}
+          {activeCert && (
+            <div
+              className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+              onClick={() => setActiveCert(null)}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveCert(null)}
+                aria-label="Закрыть просмотр сертификата"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeCert}
+                alt="Диплом или сертификат"
+                className="max-w-full max-h-[88vh] rounded-xl shadow-2xl object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+          )}
         </div>
       )}
     </AnimatePresence>

@@ -1,13 +1,14 @@
 import { unstable_cache } from "next/cache";
 import { serviceClient } from "./supabase-server";
 import * as defaults from "@/data/site";
-import type { Program, GalleryItem, Review, NewsItem, FAQItem, ScheduleGroup, HeroBanner, NavItem } from "@/data/site";
+import type { Program, GalleryItem, Review, NewsItem, FAQItem, ScheduleGroup, HeroBanner, NavItem, PricingPlan } from "@/data/site";
 
 export type SiteData = typeof defaults;
 
 export type Visibility = {
   about: boolean;
   programs: boolean;
+  pricing: boolean;
   learning: boolean;
   gallery: boolean;
   reviews: boolean;
@@ -58,6 +59,8 @@ async function _getContent(): Promise<{
     trustStats: [...defaults.trustStats],
     programOutcomes: { ...defaults.programOutcomes },
     studioMotto: defaults.studioMotto,
+    pricingPlans: [...defaults.pricingPlans] as PricingPlan[],
+    pricingNote: defaults.pricingNote,
     news: [...defaults.news] as NewsItem[],
     schedule: [...defaults.schedule] as ScheduleGroup[],
     heroBanners: [...defaults.heroBanners] as HeroBanner[],
@@ -67,6 +70,7 @@ async function _getContent(): Promise<{
   const visibility: Visibility = {
     about: true,
     programs: true,
+    pricing: true,
     learning: true,
     gallery: true,
     reviews: defaults.siteConfig.showReviews,
@@ -142,6 +146,10 @@ async function _getContent(): Promise<{
         data.programOutcomes = value as typeof defaults.programOutcomes;
       } else if (key === "studioMotto" && typeof value === "string") {
         data.studioMotto = value;
+      } else if (key === "pricingPlans" && Array.isArray(value)) {
+        data.pricingPlans = value as PricingPlan[];
+      } else if (key === "pricingNote" && typeof value === "string") {
+        data.pricingNote = value;
       } else if (key === "newYearMode") {
         data.siteConfig.newYearMode = value === true || value === "true";
       } else if (key in data.siteConfig && value != null) {

@@ -14,7 +14,7 @@ import { compressImageFile, isVideoSrc, humanSize, IMAGE_MAX, VIDEO_MAX } from "
 import { slugifyRu, uniqueSlug, newsKey, newsUrl, isVkNews, parseNewsMedia } from "@/lib/news";
 import { NewsBody, NewsSourceBadge } from "@/components/site/NewsArticle";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
-import { cn } from "@/lib/utils";
+import { cn, toTelHref } from "@/lib/utils";
 
 type Tab = "settings" | "hero" | "visibility" | "programs" | "gallery" |
   "teachers" | "reviews" | "learning" | "faq" | "news" | "seo" | "inbox" | "blocks" | "schedule" | "banners";
@@ -31,7 +31,7 @@ const CATEGORIES: { id: TabCategory; label: string; icon: any }[] = [
 ];
 
 /** Куда в редакторе прикладывается картинка — из медиатеки или с компьютера. */
-type FieldKind = "program" | "hero" | "heroList" | "step" | "teacher" | "schedule" | "news" | "newsBody";
+type FieldKind = "program" | "hero" | "heroList" | "step" | "teacher" | "teacherCert" | "entrance" | "schedule" | "news" | "newsBody";
 /** Ключ занятости загрузки: одно поле показывает спиннер, остальные ждут. */
 const busyKey = (kind: FieldKind, index: number) => `${kind}:${index}`;
 
@@ -64,6 +64,7 @@ const TABS: { id: Tab; label: string; icon: any; category: TabCategory; hint: st
 
 const VIS_LABELS: Record<string, string> = {
   tasks: "С какой задачей пришли", about: "О студии", programs: "Направления",
+  pricing: "Стоимость и абонементы",
   results: "Результаты занятий", truststats: "Цифры доверия", learning: "Как проходят занятия",
   gallery: "Галерея", teachers: "Специалисты", reviews: "Отзывы", news: "Новости",
   faq: "Частые вопросы", events: "События", parentnav: "Навигатор для родителей",
@@ -73,6 +74,7 @@ const VIS_LABELS: Record<string, string> = {
 /** Подписи всех переставляемых блоков главной (для вкладки «Порядок»). */
 const SECTION_LABELS: Record<string, string> = {
   tasks: "Блок «С какой задачей пришли»", about: "О студии", programs: "Направления",
+  pricing: "Стоимость и абонементы",
   results: "Результаты занятий", truststats: "Цифры доверия", learning: "Как проходят занятия",
   gallery: "Галерея", teachers: "Специалисты", reviews: "Отзывы", events: "События",
   news: "Новости", faq: "Частые вопросы", parentnav: "Навигатор для родителей",
@@ -351,6 +353,10 @@ export default function AdminPage() {
   const [trustStats, setTrustStats] = useState<any[]>([]);
   const [programOutcomes, setProgramOutcomes] = useState<Record<string, string[]>>({});
   const [studioMotto, setStudioMotto] = useState("");
+  const [pricingPlans, setPricingPlans] = useState<any[]>([]);
+  const [pricingNote, setPricingNote] = useState("");
+  const [enStatusFilter, setEnStatusFilter] = useState<"all" | "new" | "contacted" | "enrolled">("all");
+  const [enSearch, setEnSearch] = useState("");
   const [news, setNews] = useState<any[]>([]);
   /** ключи vk_post_id, закреплённые студией (синхронизация VK их не перезапишет) */
   const [newsPinned, setNewsPinned] = useState<string[]>([]);
@@ -360,7 +366,7 @@ export default function AdminPage() {
   const [vkDomain, setVkDomain] = useState("");
   const [vkCount, setVkCount] = useState<number>(10);
   const [pickerFor, setPickerFor] = useState<null | {
-    kind: "program" | "hero" | "heroList" | "step" | "teacher" | "schedule" | "news" | "newsBody";
+    kind: FieldKind;
     index: number;
   }>(null);
   const [pickerFiles, setPickerFiles] = useState<{ src: string; size: number }[]>([]);
@@ -412,6 +418,8 @@ export default function AdminPage() {
     setTrustStats(s.trustStats ?? []);
     setProgramOutcomes(s.programOutcomes ?? {});
     setStudioMotto(s.studioMotto ?? "");
+    setPricingPlans(Array.isArray(s.pricingPlans) ? s.pricingPlans : []);
+    setPricingNote(s.pricingNote ?? "");
     const g = await fetch("/api/admin/photos").then((r) => (r.ok ? r.json() : null)).catch(() => null);
     setPhotos(Array.isArray(g?.photos) ? g.photos : []);
   }, []);
@@ -432,7 +440,7 @@ export default function AdminPage() {
     try {
       await mutate("/api/admin/settings", {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ settings: siteConfig, hero, visibility, learningExperience: learning, teachers, faqs, schedule, heroBanners, sectionsOrder: homeOrder, parentPains, resultsAfterLearning, trustStats, programOutcomes, studioMotto }),
+        body: JSON.stringify({ settings: siteConfig, hero, visibility, learningExperience: learning, teachers, faqs, schedule, heroBanners, sectionsOrder: homeOrder, parentPains, resultsAfterLearning, trustStats, programOutcomes, studioMotto, pricingPlans, pricingNote }),
       });
       flash("Сохранено ✓");
     } catch (e) {
@@ -1119,6 +1127,16 @@ export default function AdminPage() {
       setLearning((p) => ({ ...p, steps: p.steps.map((s, j) => (j === index ? { ...s, image: src } : s)) }));
     } else if (kind === "teacher") {
       setTeachers((prev) => prev.map((x, j) => (j === index ? { ...x, photo: src } : x)));
+    } else if (kind === "teacherCert") {
+      setTeachers((prev) =>
+        prev.map((x, j) => {
+          if (j !== index) return x;
+          const cur = Array.isArray(x.certificates) ? x.certificates : [];
+          return cur.includes(src) ? x : { ...x, certificates: [...cur, src] };
+        })
+      );
+    } else if (kind === "entrance") {
+      setSiteConfig((p) => ({ ...p, entrancePhoto: src }));
     } else if (kind === "schedule") {
       setSchedule((prev) => prev.map((x, j) => (j === index ? { ...x, image: src } : x)));
     } else if (kind === "news") {
@@ -1555,6 +1573,34 @@ export default function AdminPage() {
                     <input className={inputCls} value={String(siteConfig.addressFull ?? "")} onChange={(e) => setSiteConfig((p) => ({ ...p, addressFull: e.target.value }))} placeholder="г. Горячий Ключ, Спортивный пер., 13" />
                   </Field>
                 </div>
+                <Field label="Ссылка на Яндекс.Карты / отзывы" hint="Кнопка «Отзывы на Яндекс.Картах» в блоке контактов">
+                  <input className={inputCls} value={String(siteConfig.yandexMapsUrl ?? "")} onChange={(e) => setSiteConfig((p) => ({ ...p, yandexMapsUrl: e.target.value }))} placeholder="https://yandex.ru/maps/..." />
+                </Field>
+                <Field label="Ссылка на 2ГИС (необязательно)" hint="Если заполнена — появится кнопка «Открыть в 2ГИС»">
+                  <input className={inputCls} value={String(siteConfig.twoGisUrl ?? "")} onChange={(e) => setSiteConfig((p) => ({ ...p, twoGisUrl: e.target.value }))} placeholder="https://2gis.ru/..." />
+                </Field>
+                <div className="sm:col-span-2">
+                  <Field label="Ориентир входа — как нас найти" hint="Подсказка для родителей, которые едут впервые (отображается под картой)">
+                    <input className={inputCls} value={String(siteConfig.entranceHint ?? "")} onChange={(e) => setSiteConfig((p) => ({ ...p, entranceHint: e.target.value }))} placeholder="Спортивный переулок, 13, 2 этаж — удобный вход и парковка рядом" />
+                  </Field>
+                </div>
+                <div className="sm:col-span-2">
+                  <Field label="Фото входа / здания (необязательно)" hint="Помогает родителям сразу узнать здание с улицы">
+                    <div className="flex flex-wrap items-center gap-3">
+                      {siteConfig.entrancePhoto && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={String(siteConfig.entrancePhoto)} alt="Вход" className="w-20 h-14 object-cover rounded-xl border border-border" />
+                      )}
+                      <input className={inputCls + " flex-1 min-w-[200px]"} value={String(siteConfig.entrancePhoto ?? "")} onChange={(e) => setSiteConfig((p) => ({ ...p, entrancePhoto: e.target.value }))} placeholder="URL фото входа" />
+                      {pickBtn("entrance", 0)}
+                      {siteConfig.entrancePhoto && (
+                        <button type="button" onClick={() => setSiteConfig((p) => ({ ...p, entrancePhoto: "" }))} className="h-10 px-3 rounded-lg border border-border hover:bg-destructive/10 text-destructive text-xs">
+                          Убрать
+                        </button>
+                      )}
+                    </div>
+                  </Field>
+                </div>
               </div>
             </Section>
 
@@ -1984,6 +2030,29 @@ export default function AdminPage() {
                     {pickBtn("teacher", i)}
                   </div>
                 </Field>
+                <Field label="Дипломы и сертификаты" hint="Отображаются в карточке специалиста с увеличением по клику">
+                  <div className="space-y-2">
+                    {Array.isArray(t.certificates) && t.certificates.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {t.certificates.map((cert: string, ci: number) => (
+                          <div key={ci} className="relative group w-20 h-16 rounded-lg overflow-hidden border border-border bg-muted">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={cert} alt="" className="w-full h-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => setTeachers((prev) => prev.map((x, j) => j === i ? { ...x, certificates: (x.certificates ?? []).filter((_: string, k: number) => k !== ci) } : x))}
+                              className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                              title="Удалить сертификат"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div>{pickBtn("teacherCert", i, "Добавить диплом")}</div>
+                  </div>
+                </Field>
                 <div className="flex items-center gap-2">
                   <button onClick={() => move(teachers, i, -1, setTeachers)} className="p-2 rounded-lg hover:bg-accent" title="Переместить выше"><ArrowUp className="w-4 h-4" /></button>
                   <button onClick={() => move(teachers, i, 1, setTeachers)} className="p-2 rounded-lg hover:bg-accent" title="Переместить ниже"><ArrowDown className="w-4 h-4" /></button>
@@ -2205,6 +2274,71 @@ export default function AdminPage() {
                   <button onClick={() => setProgramOutcomes((p) => ({ ...p, [title]: [...(p[title] ?? []), ""] }))} className="text-xs text-brand-warm-ink hover:underline mt-1">+ Добавить пункт</button>
                 </div>
               ))}
+            </Section>
+
+            <Section title="💳 Стоимость и абонементы" subtitle="Карточки тарифов на главной странице (включается/выключается во вкладке «Порядок секций»)">
+              <div className="space-y-4">
+                {pricingPlans.map((plan, pi) => (
+                  <div key={plan.id ?? pi} className="rounded-xl border border-border/60 bg-background/50 p-4 space-y-3">
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <Field label="Название формата">
+                        <input className={inputCls} value={plan.title ?? ""} onChange={(e) => setPricingPlans((prev) => prev.map((x, j) => j === pi ? { ...x, title: e.target.value } : x))} placeholder="Групповые занятия" />
+                      </Field>
+                      <Field label="Цена">
+                        <input className={inputCls} value={plan.price ?? ""} onChange={(e) => setPricingPlans((prev) => prev.map((x, j) => j === pi ? { ...x, price: e.target.value } : x))} placeholder="от 3 200 ₽" />
+                      </Field>
+                      <Field label="Период / подпись к цене">
+                        <input className={inputCls} value={plan.period ?? ""} onChange={(e) => setPricingPlans((prev) => prev.map((x, j) => j === pi ? { ...x, period: e.target.value } : x))} placeholder="в месяц" />
+                      </Field>
+                    </div>
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <Field label="Короткое описание">
+                        <input className={inputCls} value={plan.subtitle ?? ""} onChange={(e) => setPricingPlans((prev) => prev.map((x, j) => j === pi ? { ...x, subtitle: e.target.value } : x))} />
+                      </Field>
+                      <Field label="Бейдж (необязательно)">
+                        <input className={inputCls} value={plan.badge ?? ""} onChange={(e) => setPricingPlans((prev) => prev.map((x, j) => j === pi ? { ...x, badge: e.target.value } : x))} placeholder="Популярно" />
+                      </Field>
+                      <Field label="Акцент карточки">
+                        <select className={inputCls} value={plan.accent ?? "teal"} onChange={(e) => setPricingPlans((prev) => prev.map((x, j) => j === pi ? { ...x, accent: e.target.value } : x))}>
+                          <option value="warm">Тёплый (выделенный)</option>
+                          <option value="teal">Спокойный (бирюзовый)</option>
+                        </select>
+                      </Field>
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <Field label="Текст кнопки">
+                        <input className={inputCls} value={plan.ctaText ?? ""} onChange={(e) => setPricingPlans((prev) => prev.map((x, j) => j === pi ? { ...x, ctaText: e.target.value } : x))} placeholder="Выбрать формат" />
+                      </Field>
+                      <Field label="Подставляемое направление в форме">
+                        <input className={inputCls} value={plan.interest ?? ""} onChange={(e) => setPricingPlans((prev) => prev.map((x, j) => j === pi ? { ...x, interest: e.target.value } : x))} placeholder="Подготовка к школе" />
+                      </Field>
+                    </div>
+                    <Field label="Что входит (каждый пункт с новой строки)">
+                      <textarea
+                        rows={3}
+                        className={inputCls + " h-auto py-2"}
+                        value={Array.isArray(plan.features) ? plan.features.join("\n") : ""}
+                        onChange={(e) => setPricingPlans((prev) => prev.map((x, j) => j === pi ? { ...x, features: e.target.value.split("\n") } : x))}
+                      />
+                    </Field>
+                    <div className="flex items-center gap-2">
+                      <button type="button" onClick={() => move(pricingPlans, pi, -1, setPricingPlans)} className="p-2 rounded-lg hover:bg-accent" title="Выше"><ArrowUp className="w-4 h-4" /></button>
+                      <button type="button" onClick={() => move(pricingPlans, pi, 1, setPricingPlans)} className="p-2 rounded-lg hover:bg-accent" title="Ниже"><ArrowDown className="w-4 h-4" /></button>
+                      <button type="button" onClick={() => setPricingPlans((prev) => prev.filter((_, j) => j !== pi))} className="p-2 rounded-lg hover:bg-destructive/10 text-destructive" title="Удалить тариф"><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setPricingPlans((prev) => [...prev, { id: `plan-${Date.now()}`, title: "", subtitle: "", price: "", period: "", badge: "", features: [""], accent: "teal", ctaText: "Записаться", interest: "" }])}
+                  className={btnSecondaryCls}
+                >
+                  <Plus className="w-4 h-4" /> Добавить тариф
+                </button>
+                <Field label="Примечание под карточками цен">
+                  <input className={inputCls} value={pricingNote} onChange={(e) => setPricingNote(e.target.value)} placeholder="Точная стоимость зависит от направления..." />
+                </Field>
+              </div>
             </Section>
 
             <button onClick={saveSettings} disabled={saving} className={btnCls}>{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Сохранить всё</button>
@@ -2949,19 +3083,81 @@ export default function AdminPage() {
               </div>
             )}
 
+            {/* Фильтр по статусам и поиск по заявкам */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {([
+                  { id: "all", label: "Все", count: enrollments.length },
+                  { id: "new", label: "Новые", count: enrollments.filter((x) => (x.status ?? "new") === "new").length },
+                  { id: "contacted", label: "В работе", count: enrollments.filter((x) => x.status === "contacted").length },
+                  { id: "enrolled", label: "Записаны", count: enrollments.filter((x) => x.status === "enrolled").length },
+                ] as const).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setEnStatusFilter(f.id)}
+                    className={cn(
+                      "h-8 px-3 rounded-full text-xs font-semibold transition-colors border",
+                      enStatusFilter === f.id
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-card border-border/60 text-foreground/75 hover:text-foreground"
+                    )}
+                  >
+                    {f.label} ({f.count})
+                  </button>
+                ))}
+              </div>
+              <input
+                className={inputCls + " sm:w-64 !h-8 text-xs"}
+                placeholder="Поиск по имени, телефону, направлению…"
+                value={enSearch}
+                onChange={(e) => setEnSearch(e.target.value)}
+              />
+            </div>
+
             {enrollments.length === 0 && (
               <p className="text-sm text-muted-foreground">
                 Заявок пока нет. Появятся, когда кто-то отправит форму на сайте или вы заведёте обращение вручную.
               </p>
             )}
-            {enrollments.map((en) => {
+            {enrollments
+              .filter((en) => enStatusFilter === "all" || (en.status ?? "new") === enStatusFilter)
+              .filter((en) => {
+                const q = enSearch.trim().toLowerCase();
+                if (!q) return true;
+                return `${en.parent_name ?? ""} ${en.phone ?? ""} ${en.interest_label ?? ""} ${en.interest ?? ""} ${en.comment ?? ""}`.toLowerCase().includes(q);
+              })
+              .map((en) => {
               const src = sourceOfEnrollment(en);
+              const st = String(en.status ?? "new");
+              const phoneStr = String(en.phone ?? "");
+              const hasDigits = /\d{5,}/.test(phoneStr);
               return (
               <div key={en.id} className="bg-card rounded-2xl border border-border/60 p-3 sm:p-4">
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3">
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm flex flex-wrap items-center gap-2">
-                      <span>{en.parent_name ?? "—"} · {en.phone ?? "—"}</span>
+                      <span>{en.parent_name ?? "—"}</span>
+                      <span>·</span>
+                      {hasDigits ? (
+                        <a href={toTelHref(phoneStr, phoneStr)} className="text-primary hover:underline tabular-nums">
+                          {phoneStr}
+                        </a>
+                      ) : (
+                        <span>{phoneStr || "—"}</span>
+                      )}
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1",
+                          st === "enrolled"
+                            ? "bg-emerald-500/12 ring-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                            : st === "contacted"
+                              ? "bg-sky-500/12 ring-sky-500/30 text-sky-600 dark:text-sky-400"
+                              : "bg-amber-500/15 ring-amber-500/35 text-amber-700 dark:text-amber-300"
+                        )}
+                      >
+                        {st === "enrolled" ? "Записан" : st === "contacted" ? "В работе" : "Новая"}
+                      </span>
                       <span
                         data-en-source={src}
                         className={
@@ -3027,6 +3223,7 @@ export default function AdminPage() {
                     if (kind === "hero") return hero.image;
                     if (kind === "heroList") return Array.isArray(hero.images) ? (hero.images[index] ?? "") : "";
                     if (kind === "teacher" && teachers[index]) return teachers[index].photo;
+                    if (kind === "entrance") return String(siteConfig.entrancePhoto ?? "");
                     if (kind === "program" && programs[index]) return programs[index].image;
                     if (kind === "schedule" && schedule[index]) return schedule[index].image;
                     if (kind === "news" && newsDraft) return newsDraft.image_url;

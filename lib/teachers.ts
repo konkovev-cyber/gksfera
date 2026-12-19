@@ -6,6 +6,7 @@ export interface TeacherItem {
   photo?: string;
   badge?: string;
   merits?: string[] | string;
+  certificates?: string[];
   experience?: string;
   subjects?: string[];
   vk?: string;
@@ -33,4 +34,9 @@ export function getTeacherMerits(t: TeacherItem): string[] {
       .filter(Boolean);
   }
   return [];
+}
+
+export function getTeacherCertificates(t: TeacherItem): string[] {
+  if (!Array.isArray(t.certificates)) return [];
+  return t.certificates.map((c) => String(c).trim()).filter(Boolean);
 }

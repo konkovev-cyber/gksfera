@@ -174,7 +174,7 @@ export type HeroBanner = {
  * (вкладка «Порядок»). Любые отсутствующие здесь ключи дописываются в конец.
  */
 export const sectionsOrder: string[] = [
-  "tasks", "about", "programs", "results", "truststats", "learning",
+  "tasks", "about", "programs", "pricing", "results", "truststats", "learning",
   "gallery", "teachers", "reviews", "events", "news", "faq",
   "parentnav", "cta", "enrollment", "contacts",
 ];
@@ -242,6 +242,11 @@ export const siteConfig = {
   newYearBannerText: "С наступающим Новым годом! Запись на зимние и январские занятия уже открыта",
   newYearBannerLinkText: "Записаться",
   newYearBannerHref: "#enrollment",
+  // Карты, отзывы и ориентир входа (вкладка «Реквизиты»)
+  yandexMapsUrl: "https://yandex.ru/maps/?text=%D0%93%D0%BE%D1%80%D1%8F%D1%87%D0%B8%D0%B9+%D0%9A%D0%BB%D1%8E%D1%87+%D0%A1%D0%BF%D0%BE%D1%80%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B9+%D0%BF%D0%B5%D1%80%D0%B5%D1%83%D0%BB%D0%BE%D0%BA+13",
+  twoGisUrl: "",
+  entrancePhoto: "",
+  entranceHint: "Спортивный переулок, 13, 2 этаж — удобный вход и парковка рядом",
 };
 
 export const heroContent = {
@@ -823,3 +828,70 @@ export const faqs: FAQItem[] = [
     answer: "Оставьте заявку на сайте или напишите в VK/MAX. В течение рабочего дня свяжемся, договоримся о времени бесплатного пробного занятия. После пробного занятия решаем вместе — подходим ли мы друг другу.",
   },
 ];
+
+export type PricingPlan = {
+  id: string;
+  title: string;
+  subtitle: string;
+  price: string;
+  period: string;
+  badge?: string;
+  features: string[];
+  accent?: "warm" | "teal";
+  ctaText?: string;
+  interest?: string;
+};
+
+export const pricingPlans: PricingPlan[] = [
+  {
+    id: "trial",
+    title: "Пробное занятие",
+    subtitle: "Знакомство со студией и диагностика уровня ребёнка",
+    price: "Бесплатно",
+    period: "первое занятие",
+    badge: "Старт",
+    features: [
+      "Знакомство с педагогом и форматом",
+      "Подбор группы по возрасту и темпу",
+      "Обратная связь для родителей сразу после урока",
+    ],
+    accent: "teal",
+    ctaText: "Записаться бесплатно",
+    interest: "Нужна консультация / не определились",
+  },
+  {
+    id: "group",
+    title: "Групповые занятия",
+    subtitle: "Мини-группы, где педагог уделяет внимание каждому",
+    price: "от 3 200 ₽",
+    period: "в месяц",
+    badge: "Популярно",
+    features: [
+      "2–3 занятия в неделю по расписанию",
+      "Небольшие группы — без суеты и перегрузки",
+      "Перенос при предупреждении о болезни",
+    ],
+    accent: "warm",
+    ctaText: "Выбрать группу",
+    interest: "Подготовка к школе",
+  },
+  {
+    id: "combo",
+    title: "Индивидуально и абонемент",
+    subtitle: "Персональная программа или сразу несколько направлений",
+    price: "Скидка до 15%",
+    period: "на 2+ направления",
+    badge: "Выгодно",
+    features: [
+      "Гибкий график под школьную смену",
+      "Выгодно при совмещении учёбы и творчества",
+      "Скидки для постоянных учеников и семей с 2 детьми",
+    ],
+    accent: "teal",
+    ctaText: "Рассчитать вариант",
+    interest: "Помощь школьникам (1–9 класс)",
+  },
+];
+
+export const pricingNote =
+  "Точная стоимость зависит от направления и количества занятий в неделю. Подскажем лучший формат на бесплатной консультации.";
